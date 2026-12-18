@@ -1,0 +1,5 @@
+class,good,middle,bad,total
+normal,1303,216,59,1578
+benign,1114,650,372,2136
+malignant,463,498,302,1263
+total,2880,1364,733,4977

@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "project": "三方共识",
+  "captured_at": "2026-12-18T10:08:42Z",
+  "remote_alias": "ubuntu-server",
+  "remote_root": "/home/login/data/cle/sunfuxiang",
+  "thresholds": {
+    "r_pcr_min": 0.6,
+    "r_q_min": 0.6,
+    "v_pcr_min": 0.6,
+    "v_q_min": 0.6,
+    "c_pcr_min": 0.5
+  },
+  "expected": {
+    "subset_counts": {
+      "Full": 4977,
+      "R": 3500,
+      "V": 3474,
+      "C": 3749,
+      "RV": 3103,
+      "RC": 3141,
+      "VC": 3115,
+      "RVC": 2880
+    },
+    "verdict_counts": {
+      "good": 2880,
+      "middle": 1364,
+      "bad": 733
+    },
+    "class_counts": {
+      "Full": {
+        "normal": 1578,
+        "benign": 2136,
+        "malignant": 1263
+      },
+      "R": {
+        "normal": 1405,
+        "benign": 1458,
+        "malignant": 637
+      },
+      "V": {
+        "normal": 1420,
+        "benign": 1415,
+        "malignant": 639
+      },
+      "C": {
+        "normal": 1431,
+        "benign": 1476,
+        "malignant": 842
+      },
+      "RV": {
+        "normal": 1346,
+        "benign": 1255,
+        "malignant": 502
+      },
+      "RC": {
+        "normal": 1349,
+        "benign": 1234,
+        "malignant": 558
+      },
+      "VC": {
+        "normal": 1345,
+        "benign": 1210,
+        "malignant": 560
+      },
+      "RVC": {
+        "normal": 1303,
+        "benign": 1114,
+        "malignant": 463
+      }
+    }
+  },
+  "sources": {
+    "grading_csvs": {
+      "R": {
+        "remote_path": "/home/login/data/cle/sunfuxiang/classifyML/outputs_3class_resnet_newnormal/train_sample_grading.csv",
+        "sha256": "50f179e99e183f54bccdb910d0b3d141b2ee7237fb7a09ff017e42f358485deb",
+        "rows": 4977,
+        "unique_sample_ids": 4977,
+        "role": "ResNet-34 OOF grading; R pass iff pred_correct_rate >= 0.60 and mean_confidence >= 0.60 (equivalent to grade in {A,B,C})"
+      },
+      "V": {
+        "remote_path": "/home/login/data/cle/sunfuxiang/classifyML/outputs_3class_vit_newnormal/train_sample_grading.csv",
+        "sha256": "ab6b3e8537599ed391ce5801d174c9c726ff79d6224466adf473f31c5fd18271",
+        "rows": 4977,
+        "unique_sample_ids": 4977,
+        "role": "ViT OOF grading; V pass iff pred_correct_rate >= 0.60 and mean_confidence >= 0.60 (equivalent to grade in {A,B,C})"
+      },
+      "C": {
+        "remote_path": "/home/login/data/cle/sunfuxiang/CUFIT0613/cufit_lpm_oof_3class_newnormal.csv",
+        "sha256": "fd334915e9c296896c796e2874503fb891ed445b2aa9f202c4b367613ebcadd8",
+        "rows": 4977,
+        "unique_sample_ids": 4977,
+        "role": "CUFIT-LPM OOF grading; C pass iff cufit_lpm_correct_rate >= 0.50"
+      }
+    },
+    "controlled_summary_csv": {
+      "remote_path": "/home/login/data/cle/sunfuxiang/controlled_validation_batch/SUMMARY_BY_CONDITION.csv",
+      "sha256": "6a44492f6668515873d32f7f5dbb50f867f446157533888266acfcf8c03e32bc",
+      "rows": 20,
+      "local_copy": "data/controlled_summary_by_condition.csv",
+      "byte_identical": true
+    },
+    "authoritative_rvc_csv": {
+      "remote_path": "/home/login/data/cle/sunfuxiang/CUFIT0613/consensus3_oof_good_sample_ids.csv",
+      "sha256": "3a560fa55ab65ca08ddf742b492393515ba7cc077b710bb232ede5cc3e27dbc8",
+      "count": 2880,
+      "role": "existing authoritative RVC cross-check only; not used in the three-CSV join"
+    },
+    "historical_code": [
+      {
+        "remote_path": "/home/login/data/cle/sunfuxiang/classifyML/KFold.py",
+        "sha256": "6a9c018bd57d87fef0cb3100a1e4f1ed76ffb53b19109c672107761e719a82bf",
+        "relevant_functions": [
+          "assign_grade"
+        ],
+        "lines": "1058-1084",
+        "note": "A/B/C grade is exactly pcr >= 0.60 and mean_confidence >= 0.60; D is pcr < 0.60 or confidence < 0.60; E is a strict subset of D. Pure function excerpt included under historical/."
+      },
+      {
+        "remote_path": "/home/login/data/cle/sunfuxiang/CUFIT0613/train_cufit_kfold.py",
+        "sha256": "4f23cf4e064871b42d8c322dbddfb12781197088d3ddbea81f0321984c3a5b98",
+        "relevant_functions": [
+          "train_cufit_kfold.main aggregation block"
+        ],
+        "lines": "34,155,224-243",
+        "note": "Produces cufit_lpm_correct_rate as mean of three OOF rounds; C pass threshold 0.50 is applied in build_consensus_ablation_manifests.py. Contains PyTorch/torchvision/PIL dependencies, so not redistributed."
+      },
+      {
+        "remote_path": "/home/login/data/cle/sunfuxiang/classifyML/scripts/build_consensus_ablation_manifests.py",
+        "sha256": "d692ef65a49168ae16ca420e79a8d42a1c2d0d45b7865ed04f970c67cdf46105",
+        "relevant_functions": [
+          "good_r / good_v / good_c / subsets / computed_rvc"
+        ],
+        "lines": "164-175",
+        "note": "R/V use grade in {A,B,C}; C uses cufit_lpm_correct_rate >= 0.5; subsets are intersections. Pure rule excerpt included under historical/."
+      }
+    ],
+    "manifest_metadata_json": {
+      "remote_path": "/home/login/data/cle/sunfuxiang/classifyML/manifests/consensus_ablation/MANIFEST_METADATA.json",
+      "note": "Cross-checked input SHA-256 hashes, subset counts and class counts; not copied."
+    }
+  },
+  "server_side_aggregation": {
+    "method": "只读地按 sample_id 连接三份 grading CSV（R、V、C），仅在服务端聚合成 class × (r_pass,v_pass,c_pass) 的 24 行计数，随后只输出聚合计数；不输出逐样本字段、ID 或路径。",
+    "join_inputs": [
+      "R grading CSV",
+      "V grading CSV",
+      "C OOF CSV"
+    ],
+    "universe_equal": true,
+    "rows_per_source": {
+      "R": 4977,
+      "V": 4977,
+      "C": 4977
+    },
+    "unique_sample_ids_per_source": {
+      "R": 4977,
+      "V": 4977,
+      "C": 4977
+    },
+    "grade_abc_vs_pcr_q_mismatch": {
+      "R": 0,
+      "V": 0
+    },
+    "sum_joint_masks": 4977,
+    "row_level_data_exported": false,
+    "outputs": {
+      "joint_pass_masks.csv": {
+        "rows": 24,
+        "description": "3 classes × 8 masks; columns class,r_pass,v_pass,c_pass,count"
+      },
+      "subset_class_counts.csv": {
+        "rows": 8,
+        "description": "subset × class totals for Full/R/V/C/RV/RC/VC/RVC"
+      },
+      "verdict_by_class.csv": {
+        "rows": 4,
+        "description": "good/middle/bad by class plus total"
+      }
+    }
+  },
+  "privacy": {
+    "contains_patient_ids": false,
+    "contains_sample_ids": false,
+    "contains_image_paths": false,
+    "contains_per_image_scores": false,
+    "contains_weights_or_checkpoints": false,
+    "contains_third_party_code": false,
+    "contains_credentials": false
+  }
+}

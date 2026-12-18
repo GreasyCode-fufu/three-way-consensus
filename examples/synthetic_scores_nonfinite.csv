@@ -1,0 +1,4 @@
+sample_id,class,r_pcr,r_q,v_pcr,v_q,c_pcr
+SYN_ERR001,normal,NaN,0.90,0.90,0.90,0.90
+SYN_ERR002,benign,0.90,inf,0.90,0.90,0.90
+SYN_ERR003,malignant,0.90,0.90,-inf,0.90,0.90
